@@ -3,34 +3,38 @@ const { MezonClient } = require("mezon-sdk");
 
 dotenv.config();
 
+const fortunes = [
+  "🌟 Hôm nay bạn sẽ gặp điều may mắn bất ngờ!",
+  "🍀 Có lộc ăn uống, nhớ rủ bạn bè nha.",
+  "😴 Hôm nay nên nghỉ ngơi, đừng suy nghĩ nhiều.",
+  "🔥 Năng lượng cao, làm gì cũng thuận lợi.",
+  "💸 Cẩn thận chi tiêu, coi chừng hết tiền.",
+  "❤️ Có người đang để ý bạn đó~",
+  "📚 Học hay làm việc đều vô não hơn mọi ngày.",
+  "😆 Cười nhiều lên, vận may sẽ tới."
+];
+
 async function main() {
-  const client = new MezonClient(process.env.APPLICATION_TOKEN);
+  const client = new MezonClient({
+    botId: process.env.BOT_ID,
+    token: process.env.APPLICATION_TOKEN,
+  });
 
   await client.login();
+  console.log("🔮 Bot xem bói đã online!");
 
   client.onChannelMessage(async (event) => {
-    if (event?.content?.t === "*ping") {
-      const channelFetch = await client.channels.fetch(event.channel_id)
-      const messageFetch = await channelFetch.messages.fetch(event.message_id)
+    if (event.content && event.content.startsWith("*xemboi")) {
+      const randomFortune =
+        fortunes[Math.floor(Math.random() * fortunes.length)];
 
-      // reply message
-      await messageFetch.reply({ t: 'reply pong' })
+      const replyText = `🔮XEM BÓI HÔM NAY\n👉 ${randomFortune}`;
 
-      // create new channel message
-      await channelFetch.send({ t: 'channel send pong' })
-
-      // send DM message
-      const clan = await client.clans.fetch(event.clan_id)
-      const user = await clan.users.fetch(event.sender_id)
-      await user.sendDM({t: 'hello DM'})
+      await event.reply({
+        content: replyText,
+      });
     }
-  })
+  });
 }
 
-main()
-  .then(() => {
-    console.log("bot start!");
-  })
-  .catch((error) => {
-    console.error(error);
-  });
+main().catch(console.error);
